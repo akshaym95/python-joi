@@ -8,6 +8,7 @@ packages = [{ include = "joi_delivery", from = "src" }]
 
 [tool.poetry.scripts]
 app = "joi_delivery.main:main"
+dev = "joi_delivery.main:dev"
 
 [tool.poetry.dependencies]
 fastapi = "^0.110.1"

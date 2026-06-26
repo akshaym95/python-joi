@@ -11,6 +11,8 @@ from joi_delivery.router import router
 from joi_delivery.service.cart_service import CartService
 from joi_delivery.service.product_service import ProductService
 from joi_delivery.service.user_service import UserService
+from joi_delivery.service.store_service import StoreService
+from joi_delivery.service.inventory_service import InventoryService
 
 
 def create_app() -> FastAPI:
@@ -32,6 +34,13 @@ def create_app() -> FastAPI:
         product_service=app.state.product_service,
         cart_for_users=seed_data["cart_for_users"],
     )
+    app.state.store_service = StoreService(
+        stores=seed_data["stores"],
+        product_service=app.state.product_service,
+    )
+    app.state.inventory_service = InventoryService(
+        store_service = app.state.store_service
+    )
 
     logger.info("Services initialized with static seed data")
 
@@ -50,6 +59,9 @@ app = create_app()
 
 def main():
     uvicorn.run(app, host="127.0.0.1", port=8020)
+
+def dev():
+    uvicorn.run("joi_delivery.main:app", host="0.0.0.0", port=8020, reload=True)
 
 
 if __name__ == "__main__":
