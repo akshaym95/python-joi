@@ -1,10 +1,13 @@
 from typing import Optional
 
-from ..controller.models import AddProductRequest, CartProductInfo
+from ..controller.models import AddProductRequest, CartProductInfo, RemoveProductRequest
 from ..domain.cart import Cart
 from ..domain.user import User
 from ..service.product_service import ProductService
 from ..service.user_service import UserService
+from fastapi import HTTPException
+from http import HTTPStatus
+
 
 
 class CartService:
@@ -30,3 +33,17 @@ class CartService:
         if user is None:
             return None
         return self.user_carts.get(user.user_id)
+    
+    def remove_product_from_cart(self, remove_product_request: RemoveProductRequest) -> Optional[Cart]:
+        user = self.user_service.fetch_user_by_id(remove_product_request.user_id)
+        if not user:
+            raise HTTPException(status_code=HTTPStatus.NOT_FOUND.value, detail="User not found")
+        cart = self.fetch_cart_for_user(user)
+        if cart is None:
+            raise HTTPException(status_code=HTTPStatus.NOT_FOUND.value, detail="Cart not found")
+        product_in_cart = [p for p in cart.products if p.product_id == remove_product_request.product_id]
+        if not product_in_cart:
+            raise HTTPException(status_code=HTTPStatus.NOT_FOUND.value, detail="Product not in cart")
+        cart.products.remove(product_in_cart[0])
+        return cart
+

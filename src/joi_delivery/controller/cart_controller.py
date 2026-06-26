@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from ..dependencies import get_cart_service
 from ..domain.cart import Cart
 from ..service.cart_service import CartService
-from .models import AddProductRequest, CartProductInfo
+from .models import AddProductRequest, CartProductInfo, RemoveProductRequest
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 
@@ -19,3 +19,8 @@ def view_cart(user_id: str = Query(..., description="User ID"), cart_service: Ca
     cart = cart_service.get_cart_for_user(user_id)
 
     return cart
+
+@router.delete("/product", response_model=Cart)
+def remove_product_from_cart(data: RemoveProductRequest,  cart_service: CartService = Depends(get_cart_service)):
+    result = cart_service.remove_product_from_cart(data)
+    return result
